@@ -70,3 +70,8 @@ A take combines 2-3 of these. A video uses at least 6 different ones. Keys still
    Turn the camera 30-60 deg so the room shows a corner and the ceiling.
 4. Is the lower third alive (props, rails, a desk edge, grass), or empty floor? Lower the camera or tilt it up.
 5. Does this key differ from the previous one in height band, size or angle?
+
+## 6. Rick's Clips cut rhythm (see `12` §1)
+Measured over 28 videos: average shot 1.6 s, 49 % of transitions are whip pans, 41 % are 8-frame dissolves, 10 % hard cuts,
+48 % of shots have a slow push-in, 68 % show a character and 72 % of those stand dead centre, mostly at eye level. Eye level with
+a wide lens (fov 56-72) is allowed in bulk. `CINE_FLAT` only counts eye-level keys with a long lens.

@@ -50,3 +50,12 @@ export const AUDIO = {
 - **Every `move: 'whip'` / `wordWhipZoom`**: Paired with `whoosh_fast.wav` starting `0.05 s` before the key!
 - **Every `KICKS` camera shake**: Paired with `impact_hit.wav` at the exact `t` of the kick!
 - **Target Master Loudness**: Voice clear & upfront, music bed steady at `-15 to -20 dB` under voice, SFX tucked cleanly at `0.35–0.58` volume so they never mask a spoken word (`-14 LUFS` target).
+
+
+---
+
+## 4. Rick's Clips sound numbers (see `12` §6)
+- About 1.9 sound effects per second. Video 03 v5 had 0.9/s (43 in 48.9 s), so add pops, impacts and small reactions on every visible event.
+- A whoosh on every whip pan, placed by code from the shot list (not typed by hand).
+- Voice a few dB above the effects. No music bed by default (`bed: null`).
+- Prefer real recorded sound-library effects (free game-audio packs) over AI-generated sound. The generated pack stays as a fallback.

@@ -80,3 +80,7 @@ Every video uses this exact signature caption style:
   - Layered 3D/floating shadow: `textShadow: 0 ${3 * k}px 0 rgba(0,0,0,0.58)` + `filter: drop-shadow(0 ${6 * k}px ${12 * k}px rgba(0,0,0,0.68))`
 - **Position**: Centered horizontally at `top: height * 0.705` (`translateY(-50%)`), side padding `44 * k` px.
 - **Animation & Timing**: Snappy `55 ms` pop-in (`scale` `0.94 → 1.0` via cubic ease-out `1 - (1 - u)^3`). Lands on exact word start and disappears `0.32 s` after word end (or immediately when the next caption starts).
+
+
+## Script beat positions from 19 Rick's Clips scripts (see `12` §5)
+Looks stupid 0 %, mocked 19 %, story turns 50 %, "You see," explanation 71 %, payoff 92 % ("the stupid thing was genius"). About 220 words, about 3.7 words/s, no call to action: it stops on the punchline. Map each beat of `SCRIPT.md` to these percentages.

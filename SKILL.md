@@ -59,6 +59,7 @@ to get it right in v1). Those files explain every rule below.
 10. **Animals as good as people** (`11` §3): a lofted body, IK legs with planted feet, look-at, blinks, a cute readable face,
    2x fur maps and a small AO radius (0.25 m) so no dark smudge sits around them. Start from `03_acoustic_kitty/catrig.tsx`.
 11. **Signature captions** (unchanged, `Video.tsx`): Archivo Black, lowercase, 1 line, at most 2 short words, 56 px at 1080,
+12. **Rick's Clips numbers** (12): a new key every ~1.6 s, about half the cuts are whips and ~40 % are 8-frame dissolves, a lone character stands centred, 1.5-2.0 sound effects per second from real recordings, voice above effects, no music, script beats near 0/19/50/71/92 %.
    top 70.5 %, 8.5 px black stroke, 55 ms pop-in.
 
 ## Reference guides (read before each phase)
@@ -75,6 +76,7 @@ to get it right in v1). Those files explain every rule below.
 | `references/09_CINEMATOGRAPHY.md` | frame-by-frame study of the references, shot palette, camera rules | **before every `takes.ts`** |
 | `references/10_FRAME_AUDIT.md` | defects of videos 01-06, causes, fixes, audit commands | **before every polish round** |
 | `references/11_FEEDBACK_LESSONS.md` | user feedback rounds, story-per-shot, animal rigs, hook recipe, engine and Windows traps, cleanup, publishing | **before the script and before v1** |
+| `references/12_RICKS_CLIPS_REVERSE_ENGINEERED.md` | measured Rick's Clips numbers: 1.6 s shots, 49 % whips, 41 % 8-frame dissolves, centred character, face/body rules, script beats 0/19/50/71/92 %, 1.9 SFX/s, approval step | **before 	akes.ts, script and sound** |
 
 The other skill `animated-shorts-kit` (D:\kiro2\animated-shorts-kit) has 20 ready characters, a grocery store, a 1930s downtown
 street, cars and parking meters. The same kits live in `code/src/engine/kits/{grocery,downtown}`. Reuse them when a story goes

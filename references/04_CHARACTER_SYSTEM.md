@@ -95,3 +95,11 @@ Never give two main characters the same silhouette! Vary:
 - **Exaggerated readable expressions**: Use `expr` transitions on exact beats (`neutral` → `smile` → `smug` → `grin` → `shock` → `worried` → `angry` → `tired` → `squint`).
 - **Dynamic state changes**: A character's look can evolve during the video! Register variants like `'dad_fresh'` vs `'dad_stressed'` (messy hair + dark eye bags + sweat drops) or `'burglar_masked'` vs `'burglar_unmasked'` (beanie + smug smile) to sell the comedic escalation!
 - **Non-human sidekicks (Pets & Mascots)**: For pets (e.g. a grumpy orange tabby cat watching the couch move, a lucky waving Maneki-neko cat on an office desk, a pigeon on a skyscraper ledge), build a simple stylized 2D-plane or low-poly 3D rig with matching dark ink outlines and expressive eyes!
+
+---
+
+## 4. Rick's Clips face and body rules (see `12` §2-3)
+- A lone character stands dead centre in the 9:16 frame. A second character is half cropped at an edge. Crowds are a row of small heads cropped along the bottom edge.
+- The face is a wide ball (face height about 0.77 of its width). Expression comes from brows and mouth, eyes stay simple. Change the expression on the spoken word. Blink always.
+- Clothes and beards wrap around the body so trims slide when it turns. A hero accessory (crown, badge, coin) gets a light sweep when on screen.
+- Every prop a hand touches is its own 3D object, so the hand has something to close on.
