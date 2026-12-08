@@ -22,6 +22,12 @@ Generate **Role 1 (Concept Style References)** FIRST, then attach them as a **St
 [3D SCENE DESCRIPTION: e.g. A richly detailed Japanese corporate office transitioning through an open doorway into a small institutional mint-green cinderblock storage room with a warm golden sunbeam across the wall, metal desk, wall clock, cardboard boxes, blue carpet]. Empty scene, no people, no characters. Stylized 2D hand-painted cartoon illustration, clean crisp dark ink outlines (#241726), soft matte gouache cel-shading, refined natural color palette (not oversaturated), 9:16 vertical composition, no text, no watermark.
 ```
 
+**Engine v3: compose the concept frames like the camera will shoot.** Add the angle to every Role 1 prompt, for example:
+`low camera 30 cm above the floor, wide-angle 24 mm lens, strong perspective, detailed foreground objects close to the lens,
+deep background to the horizon` or `high corner view looking down into the room, ceiling and three walls visible`.
+Ask for one warm and one cool colour family in the same frame (for example warm lamp light against a blue-green room).
+Do not ask for a straight frontal stage view: our stills are compared with these images, so a flat concept gives a flat video.
+
 ---
 
 ### ROLE 2 · Seamless 3D Surface Textures (`1:1` Orthographic, 4–6 images)

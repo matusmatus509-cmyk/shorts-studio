@@ -39,6 +39,44 @@ Whatever the story is about (an office desk + glowing `"FIRE EMPLOYEE"` button +
 ## 3. Banned Amateur 3D Shortcuts
 - **NO flat 2D cardboard cutouts** pretending to be 3D buildings, furniture, or hero objects.
 - **NO smooth `sphereGeometry`** for rocks, caves, gold piles, or stink clouds (use `FacetedRock` / individual 3D coin stacks / soft translucent puff sprites beside shoulders).
-- **NO bare `coneGeometry`** for trees or hedges (use 3-tone 14-cluster `SculptedTree` & sculpted limestone urn planters).
-- **NO radioactive neon green grass** (`#00ff00`) or oversaturated plastic colors (keep measured saturation **`0.38–0.46`**!).
+- **NO bare `coneGeometry`** for trees, hedges or grass (use `SculptedTree`, `PineTree3D`, `LeafyBush`, the v3 `GrassField`).
+- **NO smooth green blobs for bushes and NO flat zig-zag palm leaves** (`LeafyBush`, `PalmTree3D`).
+- **NO single-colour flat ground planes** for exteriors (`TerrainPatch` + `RockScatter` / `GrassField`).
+- **NO radioactive neon green grass** (`#00ff00`) or oversaturated plastic colors (keep the measured saturation band of `SKILL.md`).
 - **NO blurry foregrounds** (`LOOK_DOF.cInfScale = 0.24`, `nearScale = 0.35`).
+
+---
+
+## 4. Engine v3 additions (frame audit, `10_FRAME_AUDIT.md`)
+
+### A. NatureKit (`engine/kits/universal/NatureKit.tsx`): exteriors that look like places
+| Component | Use | Key props |
+|---|---|---|
+| `TerrainPatch` | rolling ground with mottled colour instead of a flat plane | `size`, `hills`, `flatAt` + `flat` (level area for the set), `colors` |
+| `StrataCliff` | canyon walls, cliffs, quarry faces, layered rock | `size`, `depth`, `palette` (bottom -> top bands), `bands` |
+| `RockScatter` | ballast, gravel, pebbles, boulders (instanced, smooth pebbles, per-rock colour) | `area`, `count`, `size` [min, max], `colors`, `avoid(x, z)` |
+| `MesaRing` | distant buttes or hills all round, so the horizon is never empty | `radius` (keep under ~0.8 x fog far), `kind: 'mesa' or 'hills'` |
+| `PalmTree3D` | palms with a curved ringed trunk and fronds with leaflets | `height`, `lean`, `ry`, `f` (sway) |
+| `LeafyBush` | hedges, shrubs, potted plants, tree crowns (hundreds of leaves) | `radius`, `height`, `leaves`, `colors`, `leafSize` |
+| `PineTree3D` | conifers | `height`, `color` |
+| `GrassField` (v3) | clumped curved blades with dark roots and 4 tones (no more spikes) | `count`, `bladeHeight`, `color`, `area` |
+
+### B. The 3-layer rule for every place (check it on a still)
+1. **Macro**: the shape of the place (terrain, cliffs, the room shell with ceiling, building fronts).
+2. **Mid**: the props the story uses (track and poles, sidewalk and curb, desk, shelves, cars).
+3. **Micro near the lens**: scatter that a LOW camera sees big (rocks, grass clumps, leaves, papers, books, cables).
+   If the lower third of a still is bare floor, add micro detail there or lower and tilt the camera.
+
+### C. Enclosed interiors (no stage boxes)
+- 4 walls + ceiling (with a visible structure: panel grid, beams, lights) + skirting. The camera must be able to look into
+  any corner and up at the ceiling.
+- At least one real window opening (wall built in pieces around it) with something outside: `HorizonWorldRing3D`, a street,
+  a `ParallaxBackdrop` view image.
+- Coloured walls (teal, green tile, blue, terracotta), not beige on beige. The palette needs one warm and one cool family.
+- Light: cool window daylight (`INTERIOR.cool`) + warm practical lamp pool (`INTERIOR.lamp`) -> `06_LIGHT_AND_GRAPHICS.md`.
+- `solids.ts`: put the ceiling in `SOLIDS` (camera) but not in `LOGIC_SOLIDS` (the people test is a floor plan).
+
+### D. Several places per video
+One set for 60 s is boring. Plan 2-4 zones (an exterior, an interior, a "concept" place). The template shows the pattern:
+zones 40 m apart on x, `SetBefore` mounts only the zone the camera is in (`cam.x`), one camera-locked `SkyDome`.
+Reuse the downtown / grocery kits from `animated-shorts-kit` when a story goes there.

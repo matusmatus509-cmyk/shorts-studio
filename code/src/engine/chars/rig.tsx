@@ -11,9 +11,9 @@ export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'f
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
-  from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
+  from?: {act: ActName; expr?: Expr; lf?: number}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
   lf?: number;                                         // frames since `act` started (pop-in gestures)
-  talk?: boolean; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
+  talk?: boolean; vis?: Vis; calm?: number; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
   basket?: boolean; sweat?: boolean; pointUp?: boolean;
   /** seated on a chair (front: thighs foreshortened; side: thighs forward), hip at ~0.5 m */
   sit?: boolean;
@@ -29,7 +29,7 @@ export type PersonP = {
 export function seq(lf: number, list: [number, ActName, Expr?][], fade = 6): Pick<PersonP, 'act' | 'expr' | 'from' | 'k' | 'lf'> {
   let i = 0; while (i + 1 < list.length && list[i + 1][0] <= lf) i++;
   const [a, act, expr] = list[i], prev = i > 0 ? list[i - 1] : null;
-  return {act, expr, lf: lf - a, from: prev ? {act: prev[1], expr: prev[2]} : undefined, k: prev ? cl((lf - a) / fade) : 1};
+  return {act, expr, lf: lf - a, from: prev ? {act: prev[1], expr: prev[2], lf: lf - prev[0]} : undefined, k: prev ? cl((lf - a) / fade) : 1};
 }
 
 // ---------- math ----------
@@ -298,11 +298,11 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
   const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
-    const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
+    const q = ACTS[c.from.act]({...ctx, lf: c.from.lf ?? 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
-  if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
-  if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
+  if (c.talk) { p.vis = c.vis ?? viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
+  if (c.calm) { const k = 1 - c.calm; p.hd *= k; p.tilt *= k; p.hy *= k; p.lookY *= k; p.hat *= k; }   // calm head: damps the walk bob / think dip / wink nod\n  if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
   if (c.sit) { if (view === 'side') { p.lL = [-1.45, 1.4, 0, 0]; p.lR = [-1.4, 1.35, 0, 0]; } else { p.lL = [0.16, 0, 0, 0.82]; p.lR = [0.16, 0, 0, 0.82]; }
     // FACES: hips stay on the chair seat (0.5 m) with the short legs dangling, independent of leg length

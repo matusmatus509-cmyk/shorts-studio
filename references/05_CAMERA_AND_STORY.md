@@ -42,6 +42,13 @@ Whenever the narrator names a key object, sign, number, or body part, **the came
    - *"hits it **every** week"* → `K(T('week', 'every'), 'crashsign:0', 'CU', 8, 4, 36, { move: 'whip', dur: 0.45, push: 1.12 })` as the counter flips `7 → 0`!
    - *"hands slowly turn the **wheel**"* → tight CU push onto steering wheel hands turning toward the glowing sign!
 
+### A2. Engine v3 camera law (read `09_CINEMATOGRAPHY.md` first)
+- Build keys from `engine/camera/presets.ts` (`lowHeroWide`, `groundInsert`, `topDown`, `dutchPush`, `vanishingTrack`,
+  `overShoulder`, `craneReveal`, `foregroundWipe`, `skywardLowAngle`, `wordWhipZoom`). Wide lens (fov 56-72) by default.
+- Change the height band from key to key, not inside a move: one-way vertical travel per take (`CINE_YOYO` fails up-down-up).
+- The gates fail a theatre-stage video: `CINE_FLAT` (> 45 % flat eye-level long-lens keys), `CINE_LENS` (median fov < 50),
+  `CINE_VARIETY` (no ground key / high key / prop insert / fewer than 3 height bands), `CINE_FOG` (subject lost in fog).
+
 ### B. Full 3D Verticality — Go UP and DOWN! (`el` & `crane`)
 Never lock the camera at eye level (`el: 5°`) for the whole video! Use all vertical levels:
 1. **Sky-High Drone Climb & Dive (`el: 50° .. 72°`, `size: 'EWS'`)**: Rocket 20–35 m into the air to show a straight highway, skyscraper facade, or neighborhood, then dive smoothly back down (`move: 'dolly'` or `'pullpush'`) to `MS`!

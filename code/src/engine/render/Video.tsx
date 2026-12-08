@@ -221,7 +221,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
   const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
-  const aud = AUDIO as {voice: string | null; bed: string | null; bedVolume?: number; sfx?: {at: number; src: string; vol?: number}[]; bursts?: SpeedBurst[]};
+  const aud = AUDIO as {voice: string | null; bed: string | null; bedVolume?: number; sfx?: {at: number; src: string; vol?: number}[]; bursts?: SpeedBurst[]; fade?: {inS: number; outS: number}};
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && aud.voice && <Audio src={staticFile(aud.voice)} />}
@@ -247,6 +247,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {aud.bursts && aud.bursts.length > 0 && <SpeedLines bursts={aud.bursts} />}
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
       <Caption f={f} width={width} height={height} />
+      {aud.fade && (() => { const end = TOTAL / 30 - 1 / 30, o = Math.max(aud.fade.inS > 0 ? 1 - rt / aud.fade.inS : 0, aud.fade.outS > 0 ? 1 - (end - rt) / aud.fade.outS : 0); return o > 0 ? <AbsoluteFill style={{backgroundColor: '#000', opacity: Math.min(1, o)}} /> : null; })()}
     </AbsoluteFill>
   );
 };

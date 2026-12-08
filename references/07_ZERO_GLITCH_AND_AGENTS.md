@@ -22,6 +22,15 @@ Whenever you place walls, desks, couches, trees, counters, or buildings in `set.
 | `CAPT` | Subject's eyes/mouth covered by the caption band in `CU`/`MCU` | Shift `sy` slightly upward (e.g. `sy: 0.12`) so face sits cleanly above captions |
 | `OCCL` / `FGBLOCK` | Subject's face blocked by a wall, vehicle, or foreground person | Arc camera `az` by `15–30°` or move the foreground blocker in `stage.ts` |
 | `MISS` | Camera targets a character or prop missing on that frame | Keep cast/prop persistent across the entire continuous take! |
+| `CINE_FLAT` | > 45 % of keys are flat eye-level long-lens framings (theatre stage) | Rebuild keys from the presets (`09_CINEMATOGRAPHY.md` §4) |
+| `CINE_LENS` | median fov < 50 (long lens everywhere) | fov 56-72 for people and inserts |
+| `CINE_VARIETY` | no ground key, no high key, no prop insert, or < 3 height bands | add `lowHeroWide` / `topDown` / `groundInsert` keys |
+| `CINE_YOYO` | camera height goes up-down-up inside one take | one-way vertical move per take; change height on the next key or cut |
+| `CINE_FOG` | subject further than 70 % of the fog distance (frame = fog sheet) | `WS` instead of `EWS`, smaller prop box, closer camera |
+| `CINE_REPEAT` / `CINE_DEAD` / `CINE_STATIC` (warnings) | same framing twice, push <= 1.04 without a move, camera still 1.3 s | change size/angle, add push/arc |
+
+The low-angle keys solve below the floor sometimes; the camera is clamped 16 cm above y = 0. Furniture between a low camera and a
+face triggers `OCCL`. Raise `el` to +8..+12 (look over the bench/counter) or swing `az` by 20-30 deg.
 
 ### C. Deterministic Frame Math & React Rules of Hooks (Zero Remotion Flicker or Crashes!)
 - **NEVER** use `Math.random()`, `Date.now()`, or stateful `useFrame` accumulation inside Remotion components!
@@ -33,7 +42,13 @@ Whenever you place walls, desks, couches, trees, counters, or buildings in `set.
 
 ## 2. Mandatory Pre-Render 10-Point Visual Defect Audit & Style-Short Polish Loop
 
-Never stop at rough `v1`! Before rendering the full MP4, render **1 still per zone/beat (6–12 stills)**, visually inspect EVERY image with `read_file` **side-by-side against your Tier-1 Concept Art**, and measure brightness (`0.64–0.72`), saturation (`0.38–0.46`), blacks (`0.11–0.14`), and edge detail (`detail.py`). Fix the single biggest visual gap each round until ALL 10 pass:
+Never stop at rough `v1`! Before rendering the full MP4, render **12–16 stills spread over every take**
+(`node src/engine/tools/stills.mjs <id> <frames> out/stills_<id>_vN full Video`; it re-renders a frame automatically if the
+GPU loses the WebGL context). Inspect EVERY image with `read_file` **side-by-side against your Tier-1 Concept Art** and run
+`node src/engine/tools/frame_audit.mjs out/stills_<id>_vN` (Node + ffmpeg only, no Python). Targets are in `SKILL.md`; flags
+are HOT, WASHED, MONOTONE, FLATLIGHT, GREY, EMPTY_FG and VIGNETTE. After the full render, run the same tool on the MP4: it must say
+`AUDIT: PASS`. Fix the single biggest visual gap each round until ALL checks pass, the composition checklist in
+`09_CINEMATOGRAPHY.md` §5 included:
 
 1. **Zero Sky Seams**: No vertical lines, overlapping sky cylinders, or background zone walls slicing through the sky.
 2. **Zero Transition Clipping**: No frames where the camera flies through a wall, hedge, tree, or bush between zones.
@@ -44,7 +59,14 @@ Never stop at rough `v1`! Before rendering the full MP4, render **1 still per zo
 7. **Clean Faces**: No solid spheres/particles blocking a character's eyes/mouth; paper-white faces stay crisp and free of purple AO blotches.
 8. **Exact Signature Captions**: Strictly 1 line (`whiteSpace: 'nowrap'`), lowercase, zero quotes/commas/trailing periods, max 1 word or 2 short words (`<= 11` chars).
 9. **Explosive 0–2.5s Visual Hook**: Frame `0` opens mid-action on an absurd visual shock/hero prop + immediate camera motion.
-10. **Real Cast Shadows & Clean Bloom**: ~20–28% shadow coverage, zero milky bloom veil (only real emissive lights glow).
+10. **Real Cast Shadows & Clean Bloom**: 18–32 % shadow area, p95 <= 0.82, zero milky bloom veil (only real emissive lights glow).
+11. **No AO rings**: no dark smudge around heads, signs or doors on the wall behind them.
+12. **Living foreground**: the lower third is never bare floor/road; something sits near the lens in most shots.
+13. **Not a stage**: rooms show a corner, the ceiling or a window view; exteriors show depth (track, street, canyon) to a horizon.
+14. **First frame of every shot**: the subject is there on the cut frame. A pose function that branches on `t >= SHOT_REAL[shot]`
+    can return null for one frame because of rounding (`11_FEEDBACK_LESSONS.md` §6).
+15. **An event in every shot**: each still shows something happening, not just a place, and no key holds longer than 1.5 s.
+16. **Animal close-ups**: no dark smudge around or between the legs (AO radius), no scribble lines on white fur, crisp stripes.
 
 ---
 

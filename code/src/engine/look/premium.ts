@@ -136,7 +136,8 @@ void main() {
   if (dot(N, P) > 0.0) N = -N;
   if (mode > 1.5 && mode < 2.5) { gl_FragColor = vec4(vec3(fract(z / 4.0)), 1.0); return; }
   if (mode > 0.5 && mode < 1.5) { gl_FragColor = vec4(N * 0.5 + 0.5, 1.0); return; }
-  float rpx = clamp(radius * p11 * 0.5 / z * resAO.y, 3.0, 90.0);   // screen radius in AO px
+  // v3 (halo fix): screen radius capped at 40 px (was 90: close-ups drew a dark ring round every head on the wall behind it)
+  float rpx = clamp(radius * p11 * 0.5 / z * resAO.y, 3.0, 40.0);   // screen radius in AO px
   float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float occ = 0.0;
   for (int i = 0; i < TAPS; i++) {
@@ -145,7 +146,10 @@ void main() {
     vec2 suv = vUv + vec2(cos(a), sin(a)) * rr / resAO;
     float zs = zAt(suv); vec3 v = vpos(suv, zs) - P;
     float vv = dot(v, v), vn = dot(v, N);
-    occ += max(0.0, vn - bias * z) * inversesqrt(vv + 1e-4) * max(0.0, 1.0 - vv / (radius * radius));
+    // v3 thickness test: an occluder far in FRONT of P (a character card 0.3-2 m before the wall) is not touching it -> no AO.
+    // Contact darkness (corners, feet on floor, objects on tables) comes from samples at nearly the same depth and stays.
+    float thick = 1.0 - smoothstep(0.12, 0.32, z - zs);
+    occ += max(0.0, vn - bias * z) * inversesqrt(vv + 1e-4) * max(0.0, 1.0 - vv / (radius * radius)) * thick;
   }
   gl_FragColor = vec4(vec3(clamp(1.0 - occ / float(TAPS) * (mode > 2.5 ? 12.0 : gain), 0.0, 1.0)), 1.0);
 }`;

@@ -109,49 +109,102 @@ export const GrassField: React.FC<{
   seed = 101,
   excludeRoadX,
 }) => {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const geo = useMemo(() => {
-    const g = new THREE.ConeGeometry(0.028, 1, 4);
-    g.translate(0, 0.5, 0);
-    return g;
+  // v3 (frame audit): 4-sided cones read as green SPIKES / plastic needles. Now: curved, tapered flat blades (5 segments,
+  // double-sided) grown in CLUMPS that splay outward, darker at the root, 4-tone colour variation per blade, bend with the wind.
+  const geo = useMemo(() => bladeGeometry(), []);
+  const mat = useMemo(() => {
+    const m = lookToon({ color: '#ffffff', side: THREE.DoubleSide, vertexColors: true });
+    return m;
   }, []);
-  const mat = useMemo(() => lookToon({ color }), [color]);
+  const tones = useMemo(() => {
+    const base = new THREE.Color(color);
+    const hsl = { h: 0, s: 0, l: 0 };
+    base.getHSL(hsl);
+    return [
+      base.clone(),
+      new THREE.Color().setHSL(hsl.h + 0.02, Math.min(1, hsl.s * 1.05), Math.min(0.75, hsl.l * 1.22)),   // sunlit tips
+      new THREE.Color().setHSL(hsl.h - 0.03, hsl.s * 0.9, hsl.l * 0.78),                                  // shaded
+      new THREE.Color().setHSL(hsl.h - 0.07, hsl.s * 0.75, hsl.l * 1.05),                                 // dry / yellowish
+    ];
+  }, [color]);
 
   const blades = useMemo(() => {
-    const arr: { x: number; z: number; h: number; ry: number; ph: number }[] = [];
+    const arr: { x: number; z: number; h: number; ry: number; lean: number; ph: number; tone: number }[] = [];
+    const perClump = 9;
     let k = 0;
     while (arr.length < count && k < count * 4) {
       k++;
-      const x = center[0] + (hash(seed + k * 3.1) - 0.5) * area[0];
-      const z = center[2] + (hash(seed + k * 7.3) - 0.5) * area[1];
-      if (excludeRoadX && x > excludeRoadX[0] && x < excludeRoadX[1]) continue;
-      const h = bladeHeight * (0.65 + hash(seed + k * 11.7) * 0.75);
-      const ry = hash(seed + k * 17.9) * Math.PI * 2;
-      const ph = hash(seed + k * 23.3) * Math.PI * 2;
-      arr.push({ x, z, h, ry, ph });
+      const cx = center[0] + (hash(seed + k * 3.1) - 0.5) * area[0];
+      const cz = center[2] + (hash(seed + k * 7.3) - 0.5) * area[1];
+      if (excludeRoadX && cx > excludeRoadX[0] && cx < excludeRoadX[1]) continue;
+      const ch = bladeHeight * (0.6 + hash(seed + k * 11.7) * 0.8);
+      const n = Math.max(3, Math.round(perClump * (0.5 + hash(seed + k * 5.9))));
+      for (let j = 0; j < n && arr.length < count; j++) {
+        const a = hash(seed + k * 13.1 + j * 1.7) * Math.PI * 2;
+        const rr = 0.05 * hash(seed + k * 3.3 + j * 2.9);
+        arr.push({
+          x: cx + Math.cos(a) * rr,
+          z: cz + Math.sin(a) * rr,
+          h: ch * (0.7 + hash(seed + k * 17.1 + j) * 0.5),
+          ry: a + (hash(seed + j * 9.1 + k) - 0.5) * 0.8,
+          lean: 0.15 + hash(seed + k * 2.3 + j * 4.1) * 0.45,   // splay outward from the clump centre
+          ph: hash(seed + k * 23.3 + j) * Math.PI * 2,
+          tone: Math.floor(hash(seed + k * 29.7 + j * 3.1) * 4),
+        });
+      }
     }
     return arr;
   }, [center, area, count, bladeHeight, seed, excludeRoadX]);
 
-  useEffect(() => {
-    const m = ref.current;
-    if (!m) return;
+  // the instance colours must exist BEFORE the first compile (three picks USE_INSTANCING_COLOR at compile time)
+  const mesh = useMemo(() => {
+    const m = new THREE.InstancedMesh(geo, mat, Math.max(1, blades.length));
+    blades.forEach((b, i) => m.setColorAt(i, tones[b.tone]));
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    return m;
+  }, [geo, mat, blades, tones]);
+
+  // matrices are written during render (pure function of f), so the frame Remotion captures is always the right one
+  useMemo(() => {
+    const m = mesh;
     const dummy = new THREE.Object3D();
     const t = f / 30;
     for (let i = 0; i < blades.length; i++) {
       const b = blades[i];
-      const sway = Math.sin(t * 2.4 + b.x * 0.6 + b.ph) * 0.14 + 0.05;
+      const gust = Math.sin(t * 1.3 + b.x * 0.35 + b.z * 0.2) * 0.5 + 0.5;
+      const sway = (Math.sin(t * 2.6 + b.x * 0.9 + b.ph) * 0.08 + 0.06) * (0.6 + gust);
       dummy.position.set(b.x, center[1], b.z);
-      dummy.rotation.set(sway, b.ry, sway * 0.5);
+      dummy.rotation.set(0, b.ry, 0);
+      dummy.rotateX(b.lean + sway);
       dummy.scale.set(1, b.h, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
-  }, [f, blades, center]);
+  }, [f, blades, center, mesh]);
 
-  return <instancedMesh ref={ref} args={[geo, mat, blades.length]} receiveShadow />;
+  return <primitive object={mesh} />;
 };
+
+/** one grass blade, 1 m tall: 5 segments, tapered to a point, curved forward (+z), vertex colour dark root -> light tip */
+function bladeGeometry() {
+  const seg = 5, w0 = 0.022, pos: number[] = [], colr: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= seg; i++) {
+    const v = i / seg, w = w0 * (1 - v * 0.92), y = v, z = v * v * 0.28;
+    pos.push(-w, y, z, w, y, z);
+    const c = 0.42 + 0.58 * Math.pow(v, 0.7);
+    colr.push(c, c, c, c, c, c);
+    if (i < seg) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 
 /** Multi-cluster sculpted 3D cel-shaded tree with 3-tone organic foliage & gnarled branches (NEVER bare cones or smooth balls!). */
 export const SculptedTree: React.FC<{

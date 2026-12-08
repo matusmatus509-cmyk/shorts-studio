@@ -163,8 +163,9 @@ export const LOOK_PALETTE: Record<string, string> = V5 ? {} : {
 export const lookPal = (c: string) => LOOK_PALETTE[c.toLowerCase()] ?? c;
 const _h = {h: 0, s: 0, l: 0};
 export function lookColor(c: THREE.ColorRepresentation): THREE.Color {
+  if (c === '#ffffff' || c === '#fff' || c === 0xffffff) return new THREE.Color('#ffffff');   // neutral multiplier for textured / vertex-coloured / instance-coloured materials
   const col = new THREE.Color(typeof c === 'string' ? lookPal(c) : c); col.getHSL(_h); let {h, s, l} = _h; const deg = h * 360;
-  if (l > 0.82) s *= 0.55;                                              // creams -> clean warm white
+  if (l > 0.82) { s *= 0.7; l = 0.82 + (l - 0.82) * 0.45; }             // v3: creams keep some body and never reach paper white (HOT walls)
   else if (deg > 15 && deg < 60 && s < 0.6 && l < 0.6) { s *= 0.82; l = Math.max(l, 0.3); }   // muddy browns/khaki
   else if (deg >= 60 && deg < 100 && s < 0.5) { h += 20 / 360; s *= 0.8; }  // olive -> fresher green
   else if (s > 0.45) s = Math.min(1, s * (V5 ? 1.08 : 1.14));            // accents (Colour v2: 1.08 -> 1.14)
@@ -193,9 +194,12 @@ const GRADE_V5: Record<'day' | 'golden', GradeParams> = {
 // @ts-ignore  indoor is added below
 export const LOOK_GRADE: Record<Tod, GradeParams> = V5 ? {...GRADE_V5, workshop: GRADE_V5.day} : {
   // Calibrated via 2-video reverse-video teardown (Japan + Railroads 1080p: bright 0.70-0.74, blacks p5 0.13-0.18, sat 0.40-0.51)
-  day: {ky: [0.0, 0.13, 0.31, 0.58, 0.82, 0.94, 0.99], sat: [0.96, 1.08, 1.02], tintS: [XV('tsb', 0.008), 0.008], tintM: [XV('tmb', 0.008), 0.002], tintH: [XV('thb', 0.004), 0.0], vig: [0.26, 0.42]},
-  golden: {ky: [0.0, 0.13, 0.31, 0.58, 0.81, 0.93, 0.99], sat: [0.98, 1.12, 1.04], tintS: [0.014, 0.01], tintM: [0.0, 0.008], tintH: [-0.008, 0.01], vig: [0.28, 0.44]},
-  workshop: {ky: [0.0, 0.11, 0.28, 0.56, 0.83, 0.95, 1], sat: [0.92, 1.02, 0.98], tintS: [0.025, 0.006], tintM: [0.008, 0.002], tintH: [-0.006, 0.006], vig: [0.40, 0.38]},
+  // v3 (frame audit, references/10_FRAME_AUDIT.md): the v2 curve LIFTED shadows (0.1 -> 0.13) and PUSHED highlights (0.9 -> 0.94):
+  // videos measured p5 0.22 / p95 0.89-0.90 vs the references' 0.12-0.15 / 0.76-0.79 = a milky, washed veil. Now: real blacks,
+  // gentle mid lift, highlight roll-off, more saturation in the mids (refs 0.37-0.52, ours were 0.32-0.37). Vignette lighter.
+  day: {ky: [0.0, 0.085, 0.235, 0.52, 0.79, 0.91, 0.975], sat: [1.0, XV('msat', 1.2), 1.08], tintS: [XV('tsb', 0.012), 0.004], tintM: [XV('tmb', 0.004), 0.0], tintH: [XV('thb', -0.006), 0.004], vig: [0.2, 0.45]},
+  golden: {ky: [0.0, 0.085, 0.235, 0.52, 0.78, 0.9, 0.97], sat: [1.02, 1.2, 1.06], tintS: [0.018, 0.008], tintM: [0.0, 0.006], tintH: [-0.012, 0.012], vig: [0.22, 0.45]},
+  workshop: {ky: [0.0, 0.09, 0.25, 0.54, 0.8, 0.91, 0.975], sat: [0.98, 1.14, 1.02], tintS: [0.03, 0.002], tintM: [0.006, 0.0], tintH: [-0.008, 0.006], vig: [0.26, 0.42]},
 };
 /** COLOUR v2 hue-aware vibrance (premium.ts ColourEffect). vib = [amount, chroma of full gain, fade start, fade end] (BT.709 chroma);
  *  hue = gains for [cool teal..blue, warm orange..yellow, red, pink/magenta]; hue2 = [green, highlight fade-out luma start]. null = off (v5) */
@@ -263,7 +267,7 @@ export const LOOK_PREM = V4 ? {
 } : {
   shadow: {extent: 26, mapSize: 4096, dist: 60, far: 110}, cookie: {strength: 0.3, tile: 34}, macro: 0.1, ground: 0.2,
   ao: {strength: 1.0, radius: 0.9, gain: 6, color: '#2a2440', scale: 0.5}, pool: {gain: 0.08, edge: 0.0, radius: 0.45},
-  ink: {farOpacity: 0.5, fadeNear: 9, fadeFar: 26}, interior: (V5 ? {sun: 0.45, sky: 0.45, amb: 0.6, rim: 0.4, lamp: 60, cool: 0} : {sun: 0.28, sky: 0.24, amb: 0.34, rim: 0.3, lamp: 70, cool: 24}) as null | {sun: number; sky: number; amb: number; rim: number; lamp: number; cool: number},
+  ink: {farOpacity: 0.5, fadeNear: 9, fadeFar: 26}, interior: (V5 ? {sun: 0.45, sky: 0.45, amb: 0.6, rim: 0.4, lamp: 60, cool: 0} : {sun: 0.42, sky: 0.4, amb: 0.42, rim: 0.38, lamp: 38, cool: 40} /* v3: more cool window daylight vs the warm lamp (was 0.28/0.24/0.34/0.3/70/24 = all-orange MONOTONE rooms) */) as null | {sun: number; sky: number; amb: number; rim: number; lamp: number; cool: number},
   // Colour v2: ground less yellow-grey (part of the sepia veil): asphalt a touch cooler, sidewalk neutral grey-beige
   asphalt: V5 ? '#67616a' : '#5d5862', sidewalk: V5 ? '#b4ada0' : '#a59c92',   /* v18: warmer asphalt, darker warm sidewalk (was #625f6c / #a8a4a2) */ macroGround: 1.6,
 };

@@ -8,6 +8,7 @@
 //   CROP      the subject's face cut by the frame (unless the setup is marked ecu)
 //   OCCL      the subject hidden behind set geometry / a car / a person for >= 5 frames
 //   FGBLOCK   a non-subject in the foreground covering the subject
+//   CINE_*    camera grammar (check_cinema.ts): FLAT, LENS, VARIETY, YOYO, FOG are hard; REPEAT, DEAD, STATIC are warnings
 // Soft warnings (printed, never block): EDGE, OFFC, SIZE, HANDS, FEET, HEADROOM, CAPT, SIGN, MISS
 import * as THREE from 'three';
 import {TOTAL} from '../core/clock';
@@ -15,9 +16,10 @@ import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, oldF, charPts, ASPECT} from '../camera/camera';
 import {check} from './check_framing';
 import {logic} from './check_logic';
+import {cinema} from './check_cinema';
 import {GATE_WAIVERS} from '@story/solids';
 
-const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
+const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK', 'CINE_FLAT', 'CINE_LENS', 'CINE_VARIETY', 'CINE_YOYO', 'CINE_FOG'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -39,6 +41,9 @@ for (let fr = 0; fr < TOTAL; fr++) {
   st.carts.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `cart ${j} y=${k.p[1].toFixed(2)}`}); });
   st.cars.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `car ${j} y=${k.p[1].toFixed(2)}`}); });
 }
+
+// ---- cinema (engine v3: theatre-stage camera, missing shot variety, vertical yo-yo) ----
+for (const i of cinema()) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- framing (every 2nd real frame) ----
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});

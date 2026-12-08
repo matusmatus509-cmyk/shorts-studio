@@ -327,6 +327,9 @@ export const PracticalLamp: React.FC<{
   cam,
 }) => {
   const ry = cam ? Math.atan2(cam.x - position[0], cam.z - position[2]) : 0;
+  // v3: the additive glow card fades out when the camera comes close (it washed overhead / close shots into a white veil)
+  const dist = cam ? Math.hypot(cam.x - position[0], cam.y - position[1], cam.z - position[2]) : 9;
+  const near = Math.min(1, Math.max(0, (dist - 0.9) / 1.6));
   return (
     <group position={position}>
       <pointLight color={color} intensity={intensity} distance={distance} decay={1.5} />
@@ -336,7 +339,7 @@ export const PracticalLamp: React.FC<{
           color={color}
           map={glowTex}
           transparent
-          opacity={0.55}
+          opacity={0.55 * near}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           fog={false}

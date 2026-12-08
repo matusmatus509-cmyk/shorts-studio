@@ -9,12 +9,12 @@ Every video goes through 7 disciplined phases combining the **Nano Banana 2.1 4-
    - Reject overdone viral animated shorts (Japan boredom room, shopping cart, parking meter, burglar moving furniture 1 inch, target-fixation lonely tree, ornamental hermit, ancient earthquake jar, Emu War, Titanic baker).
    - Every pitch MUST specify: **(a) 1-sentence Verbal Hook**, **(b) explosive 0–2.5s Visual Hook in Frame 0**, **(c) escalation + twist**, and **(d) why its painted 2.5D/3D world will look unforgettable**.
 3. **Define the Two Piles** (from `style-short`):
-   - **Keep Pile**: pacing, 0–2.5s visual hook, 75%+ moving word-locked camera, 1-line signature captions, measured brightness (`0.64–0.72`), blacks (`0.11–0.14`), and natural saturation (`0.38–0.46`).
+   - **Keep Pile**: pacing, 0–2.5s visual hook, 75%+ moving word-locked camera, 1-line signature captions, whole-frame targets from `SKILL.md` (brightness 0.44-0.62, p5 0.11-0.17, p95 0.74-0.82, saturation 0.37-0.54), and the movie camera of `09_CINEMATOGRAPHY.md`.
    - **Yours Pile**: original cast, world, color palette, Nano Banana 2.1 concept art style, music mood, and voice.
 
 ## Phase 2 — Script, Voiceover & Word-Locked Shot Plan
 1. Write the 45–65 s script (`references/05_CAMERA_AND_STORY.md`) with a **2-beat Visual Hook in 0–2.5 s**.
-2. Plan **10–16 continuous camera takes** with word-locked object zooms (`PROPS` + `T(shot, 'word')`), vertical climbs/dives (`el`), POVs, and `SpeedLines` bursts on shock beats.
+2. Plan **10–16 continuous camera takes** with word-locked object zooms (`PROPS` + `T(shot, 'word')`) and `SpeedLines` bursts on shock beats. For every key write down: place, height band (ground / chest / high / overhead), lens (fov) and preset (`09_CINEMATOGRAPHY.md` §4). Spread the story over 2-4 different places.
 3. Transcribe voiceover (Whisper / `timeline.py`) to lock every camera move and 1-line caption to exact word timestamps.
 
 ## Phase 3 — Custom Cast (`cast.ts`)
@@ -29,7 +29,7 @@ Every video goes through 7 disciplined phases combining the **Nano Banana 2.1 4-
 3. Inspect the user's generated images with `read_file` BEFORE coding `set.tsx`!
 
 ## Phase 5 — Build 100% True 3D World, Staging & Dynamic Camera
-1. Copy `src/videos/_universal_template` to `src/videos/<NN_slug>`.
+1. Copy `src/videos/_universal_template` to `src/videos/<NN_slug>` (3 complete demo zones: canyon railroad, palm street, enclosed office; keep the zone pattern, re-dress the places).
 2. Build `set.tsx` with **100% genuine 3D geometry** (NO flat 2.5D cardboard buildings/props!):
    - **Conditional Active-Zone Mounting** + ONE camera-locked `<SkyDome cam={cam} />` (ZERO sky seams!).
    - **`<PaintedBox>` / `<PaintedPlane>` (`paint.ts` from `/style-short`)** for all 3D walls, floors, roofs, columns, sidewalks, roads, and lawns (1024–2048px inked joints, bump maps, grime & metric `boxUVs`!).
@@ -39,10 +39,11 @@ Every video goes through 7 disciplined phases combining the **Nano Banana 2.1 4-
 
 ## Phase 6 — Zero-Glitch Gates & `/style-short` Multi-Round Polish Loop (`REVISIONS.md`)
 1. Run `npm run gates` until **`hard = 0`**.
-2. Render `Full`-tier stills of EVERY zone/beat (`6–12 stills`) and inspect them with `read_file` **side-by-side against Role-1 Concept Art** using the **10-Point Visual Defect Checklist** (`07_ZERO_GLITCH_AND_AGENTS.md`).
-3. Measure against `/reverse-video` targets (`bright: 0.65–0.72`, `sat: 0.38–0.46`, `black_p5: 0.11–0.14`, `whites: ~0.82`, `edge: 2.5–3.8%`, `detail.py`).
+2. Render `Full`-tier stills of EVERY take (12-16 stills): `node src/engine/tools/stills.mjs <id> <frames> out/stills_<id>_vN full Video`. Inspect each with `read_file` **side-by-side against Role-1 Concept Art** using the defect checklist (`07`) and the composition checklist (`09` §5).
+3. Measure: `node src/engine/tools/frame_audit.mjs out/stills_<id>_vN` (targets in `SKILL.md`; flags HOT, WASHED, MONOTONE, FLATLIGHT, GREY, EMPTY_FG, VIGNETTE).
 4. **Multi-Round Loop** (from `/style-short`): Name the SINGLE biggest visual gap → fix ONLY that gap → re-render stills → verify the number moved → log in `REVISIONS.md` → repeat until every zone is studio-grade!
 
 ## Phase 7 — Final 1080×1920 Full Render
 1. Render locally (`REMOTION_LOOK=full`, composition `Video` 1080×1920) directly to the workspace `out/` folder (e.g., `D:\kanal\out\<video>_v1_full.mp4` — never fill up `C:\` with duplicate renders!).
 2. Keep every version archived (`v1`, `v2`, `v3`…).
+3. Audit the MP4: `node src/engine/tools/frame_audit.mjs out/<id>_vN_full.mp4` must say `AUDIT: PASS` (flag shares no worse than the references, at most 1 median off target, at most 1 static run).

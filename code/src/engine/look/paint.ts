@@ -419,37 +419,73 @@ function paintWood(s: Sheets, base: string) {
     c.fillRect(x0, 0, w, H);
     b.fillStyle = 'rgb(200,200,200)';
     b.fillRect(x0, 0, w, H);
-    // grain: long wavy lines
-    for (let g = 0; g < 26; g++) {
-      const gx = x0 + r() * w;
-      const amp = 2 + r() * 5;
-      const fr = 0.004 + r() * 0.01;
+    // v3 grain (frame audit: the old white wavy strokes read as white squiggles / scribbles on desks and floors):
+    // tone along the plank, dense fine fibres in darker / lighter shades OF THE BASE (never white), few cathedral arches, ringed knots
+    const lg = c.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, rgba(vary(tone, r, 0.08, 0.01), 0.35));
+    lg.addColorStop(0.5, rgba(tone, 0));
+    lg.addColorStop(1, rgba(vary(tone, r, 0.08, 0.01), 0.35));
+    c.fillStyle = lg;
+    c.fillRect(x0, 0, w, H);
+    const dark = new THREE.Color(tone).multiplyScalar(0.62).getHexString();
+    const lite = new THREE.Color(tone).lerp(new THREE.Color('#f0d8b0'), 0.22).getHexString();
+    for (let g = 0; g < 70; g++) {
+      const gx = x0 + 2 + r() * (w - 4);
+      const amp = 0.4 + r() * 1.4;
+      const fr = 0.002 + r() * 0.004;
       const ph = r() * 6;
-      c.strokeStyle = rgba(r() < 0.5 ? '#2a1c14' : '#ffffff', 0.08 + r() * 0.12);
-      c.lineWidth = 1 + r() * 2;
+      c.strokeStyle = rgba('#' + (r() < 0.72 ? dark : lite), 0.05 + r() * 0.09);
+      c.lineWidth = 0.6 + r() * 1.1;
       c.beginPath();
-      for (let y = 0; y <= H; y += 16) {
+      for (let y = 0; y <= H; y += 8) {
         const xx = gx + Math.sin(y * fr + ph) * amp;
         if (y === 0) c.moveTo(xx, y);
         else c.lineTo(xx, y);
       }
       c.stroke();
     }
-    if (r() < 0.7) {
-      const kx = x0 + w * (0.3 + r() * 0.4);
+    // cathedral grain: nested arches (flat-sawn plank face)
+    if (r() < 0.75) {
+      const cx = x0 + w * (0.35 + r() * 0.3), cy = r() * H, n = 4 + Math.floor(r() * 4);
+      for (let k = 0; k < n; k++) {
+        const hw = 4 + k * (w * 0.06), ln = 60 + k * 38;
+        c.strokeStyle = rgba('#' + dark, 0.1 + r() * 0.07);
+        c.lineWidth = 0.9 + r() * 0.8;
+        c.beginPath();
+        c.moveTo(cx - hw, cy + ln);
+        c.quadraticCurveTo(cx - hw * 0.6, cy - ln * 0.1, cx, cy - 8 - k * 6);
+        c.quadraticCurveTo(cx + hw * 0.6, cy - ln * 0.1, cx + hw, cy + ln);
+        c.stroke();
+      }
+    }
+    if (r() < 0.45) {
+      const kx = x0 + w * (0.25 + r() * 0.5);
       const ky = r() * H;
-      c.fillStyle = rgba('#2a1a12', 0.6);
-      blob(c, kx, ky, 7 + r() * 6, 12 + r() * 10, r, 0.2, 10);
+      for (let k = 3; k >= 0; k--) {
+        c.strokeStyle = rgba('#' + dark, 0.14);
+        c.lineWidth = 1;
+        c.beginPath();
+        c.ellipse(kx, ky, 3 + k * 3.2, 6 + k * 6, 0, 0, 6.28);
+        c.stroke();
+      }
+      c.fillStyle = rgba('#2a1a12', 0.45);
+      blob(c, kx, ky, 3.5 + r() * 2, 6 + r() * 3, r, 0.2, 10);
       c.fill();
     }
-    for (const ny of [H * 0.12, H * 0.88]) {
-      c.fillStyle = rgba('#18120f', 0.9);
+    // butt joint across the plank (staggered per plank) + its nails
+    const jy = ((i * 0.37 + r() * 0.2) % 1) * H;
+    c.fillStyle = rgba('#1c1512', 0.85);
+    c.fillRect(x0, jy - 1.5, w, 3);
+    b.fillStyle = '#000';
+    b.fillRect(x0, jy - 2, w, 4);
+    for (const ny of [jy - 12, jy + 12]) {
+      c.fillStyle = rgba('#18120f', 0.75);
       c.beginPath();
-      c.arc(x0 + w * 0.5, ny, 4, 0, 6.28);
+      c.arc(x0 + w * 0.5, ny, 2.6, 0, 6.28);
       c.fill();
     }
   }
-  stains(c, W, H, r, 25, 40, 140, ['#000000', '#3a2a1a'], 0.2);
+  stains(c, W, H, r, 18, 40, 140, ['#000000', '#3a2a1a'], 0.12);
 }
 
 /** Dressed stone blocks with inked joints (the castle walls in ref 1). */
