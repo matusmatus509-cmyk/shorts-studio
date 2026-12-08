@@ -25,6 +25,19 @@ to get it right in v1). Those files explain every rule below.
 | hue dominance | 0.69 | 0.69 | **<= 0.76** (one colour family everywhere = MONOTONE) |
 | camera | moving ~72 %, drifting ~95 %, whips 16-30 %, 6-15 hard cuts/min | | same |
 
+## Rick's Clips rules (measured over 28 videos, details in `references/12_RICKS_CLIPS_REVERSE_ENGINEERED.md`)
+| Topic | Rule |
+|---|---|
+| Cut length | Average shot 1.6 s. The camera almost never stands still. |
+| Transitions | 49 % whip pans, 41 % short 8-frame dissolves, only 10 % hard cuts. |
+| Camera move | A slow push-in on 48 % of shots. |
+| Characters | A character is in 68 % of shots. In 72 % of those the character stands dead centre. The camera is mostly at eye level. |
+| Placement | One character, centred. A crowd is a row of small heads cropped at the bottom edge. The face is never behind the captions. |
+| Face and body | Head is a wide ball (face height = 0.77 x its width). Brows and mouth carry the expression, eyes stay simple. Always blink. Clothes and beard wrap around the body. The hero accessory (crown, badge) gets a light sweep. Every prop a hand touches is its own 3D object. |
+| Script | Looks stupid 0 %, mocked 19 %, story turns 50 %, "You see," explanation 71 %, payoff 92 %. About 220 words, no call to action. |
+| Sound | About 1.9 effects per second, a whoosh on every whip. Voice above effects. No music. Effects from real sound libraries, not AI. |
+| Process | Before the final render the user approves numbered preview frames. |
+
 ## Non-negotiables
 1. **Movie camera, not a theatre stage** (`09_CINEMATOGRAPHY.md`, gates `CINE_*`).
    Use wide lenses (vertical fov 56-72) close to the subject. Use at least 3 height bands (ground, chest, high, overhead), with a
